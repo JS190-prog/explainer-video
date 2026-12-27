@@ -125,9 +125,9 @@ export async function renderExplainer({
         "-i",
         "-",
       ];
-      if (viewW % 2 !== 0 || viewH % 2 !== 0) {
-        ffArgs.push("-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2");
-      }
+      // JPEG frames are full range; without the scale ffmpeg writes yuvj420p in spite of -pix_fmt.
+      const evenSize = viewW % 2 !== 0 || viewH % 2 !== 0 ? "pad=ceil(iw/2)*2:ceil(ih/2)*2," : "";
+      ffArgs.push("-vf", `${evenSize}scale=out_range=tv,format=yuv420p`);
       ffArgs.push(
         "-c:v",
         "libx264",
